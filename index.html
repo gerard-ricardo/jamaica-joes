@@ -2,7 +2,7 @@
 <html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Jamaica Joe's</title>
-<meta name="claude:search" content="A cartoon bar game with photo cut-out heads. Two bartenders in dark blue polos serve customers at a beach bar, choosing from three moves that rotate at random: two cocktails, a beer trick where a bottle top is slapped off a ceiling fan, a champagne shower and a quick drink for the bartenders. Arcade style, twelve customers, three hearts.">
+<meta name="claude:search" content="A cartoon bar game with photo cut-out heads. Two bartenders in dark blue polos serve customers at a beach bar, choosing from three moves that rotate at random: two cocktails, a beer trick where a bottle top is slapped off a ceiling fan, a champagne shower, a quick drink for the bartenders and a wingman move. Arcade style, twelve customers, three hearts.">
 <meta property="og:type" content="website"><meta property="og:title" content="Jamaica Joe's"><meta property="og:description" content="Run the bar. Twelve customers, three hearts."><meta property="og:url" content="https://gerard-ricardo.github.io/jamaica-joes/"><meta property="og:image" content="https://gerard-ricardo.github.io/jamaica-joes/thumbnail.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
 <style>
@@ -48,7 +48,7 @@ h1,h2{margin:0 0 6px;font-size:40px;line-height:1.05;color:var(--red)}
 <div class="panel" id="start"><div class="card">
 <h1>Jamaica Joe's</h1><div class="duo"><img id="i0" alt="Left bartender"><img id="i1" alt="Right bartender"></div>
 <p>Twelve customers, three hearts. Pick the right move before they lose patience.</p>
-<p><b>Crack and Slap:</b> hit SLAP! when the ring closes on the bottle top.<br><b>Champagne Shower:</b> tap SHAKE! as fast as you can.<br><b>Stiff Hit:</b> 50 points, but the customer is still waiting.</p>
+<p><b>Crack and Slap:</b> hit SLAP! when the ring closes on the bottle top.<br><b>Champagne Shower:</b> tap SHAKE! as fast as you can.<br><b>Stiff Hit:</b> 50 points, but the customer is still waiting.<br><b>Ultimate Wingman:</b> 200 points, once a shift.</p>
 <button class="go" id="play">Open the bar</button><button class="alt" id="swap">Swap sides</button></div></div>
 <div class="panel" id="end" hidden><div class="card"><h2 id="rank"></h2><div id="score2"></div><p id="sum"></p><button class="go" id="again">Another shift</button></div></div>
 </div>
@@ -133,6 +133,7 @@ const MOVES = [
   { name: 'Crack and Slap', col: '#a5e3d0', icon: c => bottle(c, 36, 68, .86) },
   { name: 'Champagne Shower', col: '#d9c8ff', icon: c => champ(c, 36, 69, .8) },
   { name: 'Stiff Hit!', col: '#ffc79a', icon: c => { short(c, 22, 64, 1.15); short(c, 51, 64, 1.15); } },
+  { name: 'Ultimate Wingman', col: '#ffb3ad', icon: c => { heart(c, 36, 34, 25, '#e5383b'); if (imgs[0].complete && imgs[0].naturalWidth) c.drawImage(imgs[0], 17, 14, 40, 50); } },
 ];
 function capAt(c, x, y, rot, s = 1) { c.save(); c.translate(x, y); c.rotate(rot); c.scale(s, s); const p = []; for (let i = 0; i < 28; i++) { const r = i % 2 ? 7 : 8.6; p.push([Math.cos(i / 28 * TAU) * r, Math.sin(i / 28 * TAU) * r]); } poly(c, p, '#aab3c0'); circ(c, 0, 0, 5.8, '#e5383b'); star(c, 0, 0, 4, '#fff'); c.restore(); }
 // ---- backdrop, drawn once per size
@@ -186,14 +187,15 @@ function customer(c, q, x, y, mood, now) {
   if (f) { if (q.style === 0) rr(c, -34, hy - 26, 68, 76, 26, q.hair); if (q.style === 1) { curve(c, 24, hy - 12, 56, hy - 14, 48, hy + 42, 17, q.hair); } if (q.style === 2) [[-28, -8], [28, -8], [-32, 12], [32, 12], [-26, 28], [26, 28], [-15, -26], [15, -26], [0, -31]].forEach(k => circ(c, k[0], hy + k[1], 16, q.hair)); if (q.style === 3) rr(c, -33, hy - 28, 66, 50, 20, q.hair); }
   else if (q.style === 1) rr(c, -25, hy - 10, 50, 54, 12, q.hair);
   // legs and body
-  if (f) { line(c, [[-10, -55], [-10, -6]], 11, q.skin); line(c, [[10, -55], [10, -6]], 11, q.skin); oval(c, -13, -3, 10, 5, '#fff'); oval(c, 13, -3, 10, 5, '#fff'); c.beginPath(); c.moveTo(-23, -126); c.lineTo(23, -126); c.quadraticCurveTo(15, -92, 32, -42); c.lineTo(-32, -42); c.quadraticCurveTo(-15, -92, -23, -126); fill(c, q.shirt); }
+  if (f) { line(c, [[-10, -55], [-10, -6]], 11, q.skin); line(c, [[10, -55], [10, -6]], 11, q.skin); oval(c, -13, -3, 10, 5, '#fff'); oval(c, 13, -3, 10, 5, '#fff'); c.beginPath(); c.moveTo(-23, -126); c.lineTo(23, -126); c.quadraticCurveTo(15, -92, 32, -42); c.lineTo(-32, -42); c.quadraticCurveTo(-15, -92, -23, -126); fill(c, q.shirt);
+    if (q.polo) { rr(c, -25, -127, 50, 70, 9, q.shirt); poly(c, [[-13, -128], [0, -113], [-10, -110]], '#1f3a6e'); poly(c, [[13, -128], [0, -113], [10, -110]], '#1f3a6e'); poly(c, [[-7, -128], [7, -128], [0, -117]], q.skin); text(c, 'Jamaica', 0, -99, 11, '#ffc93c'); text(c, "Joe's", 0, -88, 11, '#ffc93c'); rr(c, -22, -79, 44, 16, 4, '#e5383b'); rr(c, -20.5, -77.5, 41, 13, 3, '#fff'); text(c, 'Mariam', 0, -70.5, 11, '#14284f'); } }
   else { line(c, [[-12, -62], [-12, -8]], 19, q.pants); line(c, [[12, -62], [12, -8]], 19, q.pants); oval(c, -15, -3, 13, 6, '#2b1a12'); oval(c, 15, -3, 13, 6, '#2b1a12'); rr(c, -31, -130, 62, 78, 15, q.shirt); }
   const mk = q.shirt === '#f7f3e8' ? '#f3722c' : '#ffffffa8';
   c.save(); if (f) { c.beginPath(); c.rect(-19, -112, 38, 66); } else { c.beginPath(); c.rect(-30, -122, 60, 66); } c.clip(); if (q.pat === 1) for (let i = 0; i < 5; i++) { c.fillStyle = mk; c.fillRect(-34, -116 + i * 15, 68, 5); } if (q.pat === 2) for (let i = 0; i < 9; i++) star(c, -20 + i % 3 * 20, -108 + (i / 3 | 0) * 20, 5.5, mk, i); c.restore();
   // arms
   const sh = f ? 23 : 28, sy = -118, aw = f ? 10 : 14; let L = [-sh - 13, -72], R = [sh + 13, -72];
-  if (ecst) { L = [-sh - 20, -200 + Math.sin(now * 18) * 8]; R = [sh + 14, -200 - Math.sin(now * 18) * 8]; } if (mad) { L = [-9, -98]; R = [sh + 18, -146]; } if (hit) { L = [-20, -186]; R = [sh + 22, -106]; } if (ha) { L = [-sh - 13, -142]; } if (kiss) { L = [42, -138]; R = [58, -186]; } if (kd) { L = [-sh - 6, -84 + Math.sin(now * 30) * 5]; R = [sh + 10, -190 + Math.sin(now * 34) * 9]; } if (dr) L = [-42, -128]; if (hp) { L = [-sh - 4, -84]; R = [sh - 2, -84]; } if (sp) { L = [-sh - 20, -172]; R = [sh + 18, -168]; }
-  [[-1, L], [1, R]].forEach(([d, h]) => { const ex = (d * sh + h[0]) / 2 + d * 12, ey = (sy + h[1]) / 2 + (mad ? 14 : 4); curve(c, d * sh, sy, ex, ey, h[0], h[1], aw, q.skin); if (!f) curve(c, d * sh, sy, lerp(d * sh, ex, .5), lerp(sy, ey, .5), lerp(d * sh, ex, .7), lerp(sy, ey, .7), 19, q.shirt); circ(c, h[0], h[1], aw * .62, q.skin); });
+  if (ecst) { L = [-sh - 20, -200 + Math.sin(now * 18) * 8]; R = [sh + 14, -200 - Math.sin(now * 18) * 8]; } if (mad) { L = [-9, -98]; R = [sh + 18, -146]; } if (hit) { L = [-20, -186]; R = [sh + 22, -106]; } if (ha) { L = [-sh - 13, -142]; } if (kiss) { L = [42, -138]; R = [58, -186]; } if (kd) { L = [-sh - 6, -84 + Math.sin(now * 30) * 5]; R = [sh + 10, -190 + Math.sin(now * 34) * 9]; } if (dz && q.polo) { L = [-5, -122]; R = [5, -122]; } if (dr) L = [-42, -128]; if (hp) { L = [-sh - 4, -84]; R = [sh - 2, -84]; } if (sp) { L = [-sh - 20, -172]; R = [sh + 18, -168]; }
+  [[-1, L], [1, R]].forEach(([d, h]) => { const ex = (d * sh + h[0]) / 2 + d * 12, ey = (sy + h[1]) / 2 + (mad ? 14 : 4); curve(c, d * sh, sy, ex, ey, h[0], h[1], aw, q.skin); if (!f || q.polo) curve(c, d * sh, sy, lerp(d * sh, ex, .5), lerp(sy, ey, .5), lerp(d * sh, ex, .7), lerp(sy, ey, .7), f ? 14 : 19, q.shirt); circ(c, h[0], h[1], aw * .62, q.skin); });
   if (ha && S.act === 2) bottle(c, L[0], L[1] + 14, .72, false);
   // head
   rr(c, -8, -140, 16, 18, 5, q.skin); oval(c, -29, hy + 2, 6, 8, q.skin); oval(c, 29, hy + 2, 6, 8, q.skin); rr(c, -28, hy - 28, 56, f ? 58 : 60, f ? 27 : 23, q.skin);
@@ -220,7 +222,7 @@ function customer(c, q, x, y, mood, now) {
   else if (mad || hit) { oval(c, 0, hy + 20, mad ? 11 : 6, mad ? 9 : 7, '#7a1020'); if (mad) rr(c, -7, hy + 12, 14, 4, 2, '#fff'); }
   else curve(c, -8, hy + 17, 0, hy + (mood === 'sad' ? 11 : 23), 8, hy + 17, 3, f ? '#c1121f' : '#5a1a14');
   c.restore();
-  if (dz) [[-19, 9, -.5], [17, 12, .4], [6, -19, .2]].forEach(([a, d, o]) => { c.save(); c.translate(a, hy + d); c.rotate(o); oval(c, 0, -2, 6, 2.6, '#e0003c'); oval(c, 0, 2.4, 5, 2.4, '#e0003c'); line(c, [[-4, 0], [4, 0]], 1, q.skin); c.restore(); });
+  if (dz && !q.polo) [[-19, 9, -.5], [17, 12, .4], [6, -19, .2]].forEach(([a, d, o]) => { c.save(); c.translate(a, hy + d); c.rotate(o); oval(c, 0, -2, 6, 2.6, '#e0003c'); oval(c, 0, 2.4, 5, 2.4, '#e0003c'); line(c, [[-4, 0], [4, 0]], 1, q.skin); c.restore(); });
   if (S.wet) { [[-24, -30, 8], [-12, -37, 10], [3, -40, 11], [17, -35, 9], [27, -27, 7]].forEach(k => circ(c, k[0], hy + k[1], k[2], '#fffdf2')); [-26, 25].forEach(k => circ(c, k, -124, 7, '#fffdf2')); for (let i = 0; i < 7; i++) { const k = (now * .9 + i * .37) % 1; oval(c, -30 + i * 10, hy - 8 + k * 120, 2.4, 4.4, '#fff3b0'); } }
   c.restore();
 }
@@ -238,10 +240,10 @@ function bubble(c, s, x, y, big) {
 // ---- game state
 const TOTAL = 12;
 const rest = () => [{ l: [-34, -8], r: [34, -8], tilt: 0, hop: 0 }, { l: [-34, -8], r: [34, -8], tilt: 0, hop: 0 }];
-const S = { phase: 'idle', t: 0, pose: rest(), spin: 0, fanV: .07, wob: 0, score: 0, lives: 3, n: 0, deck: [], q: null, mood: 'calm', say: '', big: false, parts: [], pops: [], shake: 0, drink: null, stats: {}, off: 0, cx: 336, guy: null, lvl: 1 };
+const S = { phase: 'idle', t: 0, pose: rest(), spin: 0, fanV: .07, wob: 0, score: 0, lives: 3, n: 0, deck: [], q: null, mood: 'calm', say: '', big: false, parts: [], pops: [], shake: 0, drink: null, stats: {}, off: 0, cx: 336, guy: null, lvl: 1, fling: null, sw: 0 };
 const X = [72, 202], CX = 336;
 function newGame() {
-  audio(); Object.assign(S, { score: 0, lives: 3, n: 0, parts: [], pops: [], stats: { ok: 0, dude: 0, slap: 0, fizz: 0, stiff: 0 } });
+  audio(); Object.assign(S, { score: 0, lives: 3, n: 0, parts: [], pops: [], stats: { ok: 0, dude: 0, slap: 0, fizz: 0, stiff: 0, wing: 0 } });
   const d = []; for (let i = 0; i < TOTAL; i++) d.push(makeCustomer(i % 2 ? 'f' : 'm', (i / 2 | 0) % (i % 2 ? 4 : 3))); for (let i = d.length - 1; i; i--) { const j = Math.random() * (i + 1) | 0;[d[i], d[j]] = [d[j], d[i]]; }
   S.deck = d; $('start').hidden = $('end').hidden = true; nextCustomer();
 }
@@ -249,17 +251,17 @@ function set(p) { S.phase = p; S.t = 0; $('acts').classList.toggle('slap', p ===
 function hud() { $('pts').textContent = S.score + ' points'; $('cust').textContent = Math.min(S.n + 1, TOTAL) + ' of ' + TOTAL; $('lives').innerHTML = [0, 1, 2].map(i => `<svg width="24" height="22" viewBox="0 0 24 22"><path d="M12 21C-6 9 4-3 12 5c8-8 18 4 0 16z" fill="${i < S.lives ? '#ff5d73' : '#3a4f7c'}"/></svg>`).join(''); $('lives').setAttribute('aria-label', S.lives + ' hearts left'); }
 function nextCustomer() {
   if (S.lives <= 0 || S.n >= TOTAL) return finish();
-  S.q = S.deck[S.n]; deal(); S.wet = false; S.used = -1; S.tipsy = 0; S.guy = null; S.cx = CX; S.lvl = 1; S.mood = 'calm'; S.say = ''; S.big = false; S.drink = null; S.pose = rest(); S.off = 120; S.patience = Math.max(4.5, 9 - S.n * .4); hud(); set('enter');
+  S.q = S.deck[S.n]; deal(); S.wet = false; S.used = -1; S.tipsy = 0; S.guy = null; S.fling = null; S.cx = CX; S.lvl = 1; S.mood = 'calm'; S.say = ''; S.big = false; S.drink = null; S.pose = rest(); S.off = 120; S.patience = Math.max(4.5, 9 - S.n * .4); hud(); set('enter');
 }
-function deal() { // random three, always with something for this customer
-  let o; do { o = MOVES.map((m, i) => i).sort(() => Math.random() - .5).slice(0, 3).sort(); } while (!o.some(i => i !== 4 && (S.q.sex === 'f' || i > 1)));
+function deal() { // the wingman only works once a shift // random three, always with something for this customer
+  let o; do { o = MOVES.map((m, i) => i).filter(i => i !== 5 || !S.stats.wing).sort(() => Math.random() - .5).slice(0, 3).sort(); } while (!o.some(i => i !== 4 && (S.q.sex === 'f' || i > 1)));
   S.opts = o; if (!o.includes(S.q.wants)) S.q.wants = null;
   o.forEach((m, i) => { const b = $('b' + i), c = b.querySelector('canvas').getContext('2d'); b.style.background = MOVES[m].col; b.querySelector('span').textContent = MOVES[m].name; c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, 72, 72); MOVES[m].icon(c); });
 }
 function greet() { const q = S.q; return q.sex === 'm' ? pick(["What've you got?", "Hit me with something.", "Thirsty as, boys."]) : q.wants === 0 ? pick(["Something pink!", "I feel like chocolate!"]) : q.wants === 1 ? pick(["All the garnish!", "Something fruity!"]) : pick(["Surprise me!", "What's good, boys?"]); }
 function choose(slot) {
   if (S.phase !== 'order' || S.used === slot) return; const i = S.opts[slot]; S.say = ''; S.act = i; blip(520, .07);
-  if (i < 2) { set('mix'); for (let k = 0; k < 5; k++) noise(.07, .16, k * .17, 5000); } else if (i === 4) { S.used = slot; S.dry = false; S.slam = false; set('stiff'); } else if (i === 3) { S.fizz = 0; S.jolt = 0; set('shake'); } else { S.capHit = false; S.slapped = null; S.ring = Math.max(.75, 1.15 - S.stats.slap * .05); set('open'); }
+  if (i < 2) { set('mix'); for (let k = 0; k < 5; k++) noise(.07, .16, k * .17, 5000); } else if (i === 5) { S.fling = { x: 440, mood: 'calm', k: 0, psst: false, q: { sex: 'f', style: 1, skin: '#c98b58', hair: '#5a3218', shirt: '#14284f', pants: '#14284f', pat: 0, wants: null, tall: 1.1, polo: true } }; S.stats.wing++; S.heard = false; set('wing'); } else if (i === 4) { S.used = slot; S.dry = false; S.slam = false; set('stiff'); } else if (i === 3) { S.fizz = 0; S.jolt = 0; set('shake'); } else { S.capHit = false; S.slapped = null; S.ring = Math.max(.75, 1.15 - S.stats.slap * .05); set('open'); }
 }
 function slap() {
   if (S.phase !== 'crack' || S.slapped !== null) return; const err = Math.abs(S.t - S.ring); S.slapped = S.t; noise(.12, .5, 0, 1800);
@@ -277,9 +279,9 @@ function serveResult() {
 }
 function burst(x, y, n, kind) { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = 60 + Math.random() * 170; S.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 90, t: 0, k: kind || (i % 2 ? 'h' : 's'), c: pick(['#ff5d8f', '#ffc93c', '#fff', '#e5383b']) }); } }
 function finish() {
-  set('idle'); S.q = null; let best = 0; try { best = +localStorage.getItem('jj-best') || 0; localStorage.setItem('jj-best', Math.max(best, S.score)); } catch (e) { }
+  set('idle'); S.q = S.fling = S.guy = null; let best = 0; try { best = +localStorage.getItem('jj-best') || 0; localStorage.setItem('jj-best', Math.max(best, S.score)); } catch (e) { }
   $('rank').textContent = S.lives <= 0 ? 'Bar closed early!' : S.score >= 1600 ? 'Bar legends!' : S.score >= 1100 ? 'Solid shift, boys' : 'Bar is still standing';
-  $('score2').textContent = S.score; $('sum').textContent = `${S.stats.ok} ecstatic cocktail customers, ${S.stats.slap} clean slaps, ${S.stats.fizz} champagne showers, ${S.stats.stiff} stiff hit${S.stats.stiff === 1 ? '' : 's'}, ${S.stats.dude} offended dude${S.stats.dude === 1 ? '' : 's'}. ${S.score > best ? 'New best score!' : 'Best score: ' + best + '.'}`; $('end').hidden = false;
+  $('score2').textContent = S.score; $('sum').textContent = `${S.stats.ok} ecstatic cocktail customers, ${S.stats.slap} clean slaps, ${S.stats.fizz} champagne showers, ${S.stats.stiff} stiff hit${S.stats.stiff === 1 ? '' : 's'}, ${S.stats.dude} offended dude${S.stats.dude === 1 ? '' : 's'}.${S.stats.wing ? ' James owes Gerard one.' : ''} ${S.score > best ? 'New best score!' : 'Best score: ' + best + '.'}`; $('end').hidden = false;
 }
 // ---- sound
 let ac = null, on = true;
@@ -312,6 +314,16 @@ function update(dt, now) {
     if (t > 1.4) { G.mood = 'kissed'; S.say = 'MWAH!'; S.big = true; if (!S.smack) { S.smack = true; S.shake = 7; S.stats.ok++; const m = S.q.wants === 0; award(m ? 150 : 100, 0, 0, m ? 'Spot on!' : ''); noise(.12, .6, 0, 1500); blip(700, .12); blip(1100, .16, .08); burst(326, H - 190, 18, 'h'); } if (Math.random() < dt * 14) S.parts.push({ x: 326, y: H - 195, vx: (Math.random() - .5) * 90, vy: -120, t: 0, k: 'h', c: pick(['#ff5d8f', '#e5383b', '#ffb3cd']) }); }
     if (t > 2.8) { S.cx = 262; S.mood = 'happy'; G.mood = 'dazed'; S.say = pick(['What was IN that?!', "I'll have what she had!", 'Best. Bar. Ever.', 'Merry Christmas to me!']); noise(.08, .5, 0, 900); set('react'); S.hold = 2; }
   }
+  const jam = order.indexOf(0), ger = order.indexOf(1), wing = S.fling && was !== 'leave'; // James wears the hat, Gerard has the curls
+  S.sw = clamp(S.sw + (wing && ger === 0 ? 1 : -1) * dt * 1.8, 0, 1); X[0] = lerp(72, 202, ease(S.sw)); X[1] = lerp(202, 72, ease(S.sw));
+  if (was === 'wing') { // she walks in, Gerard has a word in her ear, she falls for James
+    const L = S.fling; L.x = lerp(440, 284, ease(clamp(t / 1.2, 0, 1))); S.cx = lerp(CX, 356, ease(clamp(t / .8, 0, 1))); L.bob = t < 1.2 ? Math.abs(Math.sin(t * 13)) * 4 : 0; const w = ease(clamp((t - 1.2) / .25, 0, 1)) * (1 - ease(clamp((t - 2.6) / .25, 0, 1)));
+    P[ger].tilt = .2 * w; P[ger].r = [lerp(34, 34, w), lerp(-8, -112, w)]; P[jam].tilt = -.05; L.psst = t > 1.4 && t < 2.6;
+    if (L.psst && !S.heard) { S.heard = true; for (let i = 0; i < 6; i++) noise(.09, .14, i * .17, 6500); }
+    if (t > 2.7 && L.mood !== 'dazed') { L.mood = 'dazed'; [523, 659, 784, 988].forEach((f, i) => blip(f, .5, i * .1, 'sine')); burst(277, b - 135, 14, 'h'); }
+    if (t > 2.7) L.k = ease(clamp((t - 2.7) / .35, 0, 1));
+    if (t > 3.7) { S.mood = 'ecstatic'; S.say = 'WOOO!'; S.big = false; award(200, 0, 0, ''); burst(356, b - 80, 20); [523, 659, 784, 1047, 1319].forEach((f, i) => blip(f, .16, i * .08)); set('react'); S.hold = 2.8; }
+  }
   if (was === 'stiff') { // cheers, down it, go cross-eyed, then back to a customer who is still waiting
     const lift = ease(clamp(t / .3, 0, 1)), sip = ease(clamp((t - .5) / .2, 0, 1)) * (1 - ease(clamp((t - 1.05) / .2, 0, 1)));
     if (t < 1.25) { P[0].r = [lerp(lerp(24, 42, lift), 10, sip), lerp(lerp(-12, -74, lift), -108, sip)]; P[1].l = [lerp(lerp(-24, -42, lift), -10, sip), lerp(lerp(-12, -74, lift), -108, sip)]; P[0].tilt = -.2 * sip; P[1].tilt = .2 * sip; } else { P[0] = rest()[0]; P[1] = rest()[1]; }
@@ -332,12 +344,12 @@ function update(dt, now) {
     if (t > .15) { S.wet = true; S.mood = 'spray'; }
     if (t > 1.5) { S.mood = S.q.sex === 'f' ? 'ecstatic' : 'laugh'; S.say = pick(["I'm soaked! YES!", 'Champagne shower!', 'Do it again!', 'Tastes expensive!']); S.big = true; S.stats.fizz++; award(S.perfect ? 150 : 100, 0, 0, S.perfect ? 'Super shaker!' : ''); [523, 659, 784, 1047].forEach((f, i) => blip(f, .16, i * .08)); set('react'); S.hold = 2.2; }
   }
-  if (was === 'react') { const t = S.t; if (S.after && t > .8) { S.after = false; S.mood = 'laugh'; S.say = pick(['Ha! Worth it!', 'Again! Again!', 'What a serve!']); S.drink = null; blip(660, .1); blip(880, .15, .1); } const good = S.mood === 'happy' || S.mood === 'ecstatic' || S.mood === 'laugh'; P.forEach((p, i) => { p.hop = good ? Math.abs(Math.sin(now * 9 + i)) * 9 : 0; if (good) { p.l = [-44, -112]; p.r = [44, -112]; } else { const r = rest()[i]; p.l = r.l; p.r = r.r; p.tilt = S.mood === 'hit' ? 0 : -.08; } }); if (t > S.hold) { S.say = ''; S.pose = rest(); set('leave'); } }
+  if (was === 'react') { const t = S.t; if (S.after && t > .8) { S.after = false; S.mood = 'laugh'; S.say = pick(['Ha! Worth it!', 'Again! Again!', 'What a serve!']); S.drink = null; blip(660, .1); blip(880, .15, .1); } const good = S.mood === 'happy' || S.mood === 'ecstatic' || S.mood === 'laugh'; P.forEach((p, i) => { p.hop = good ? Math.abs(Math.sin(now * 9 + i)) * 9 : 0; if (good) { p.l = [-44, -112]; p.r = [44, -112]; } else { const r = rest()[i]; p.l = r.l; p.r = r.r; p.tilt = S.mood === 'hit' ? 0 : -.08; } }); if (S.fling) { P[jam] = rest()[jam]; P[jam].tilt = .07; P[jam].hop = 0; if (Math.random() < dt * 5) S.parts.push({ x: X[jam] + (Math.random() - .5) * 90, y: b - 150, vx: (Math.random() - .5) * 40, vy: -110, t: 0, k: 'h', c: pick(['#ff5d8f', '#e5383b']) }); } if (t > S.hold) { S.say = ''; S.pose = rest(); set('leave'); } }
   if (was === 'leave') { S.off = 130 * ease(clamp(t / .5, 0, 1)); if (t > .55) { S.after = false; S.n++; nextCustomer(); } }
 }
 function render(now) {
   const c = g, b = barY(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(bg, 0, 0); c.setTransform(K, 0, 0, K, 0, 0); if (S.shake && !calm) c.translate((Math.random() - .5) * S.shake, (Math.random() - .5) * S.shake);
-  fan(c, now); bartender(c, 0, X[0], now); bartender(c, 1, X[1], now); drawBar(c);
+  fan(c, now); if (S.fling) customer(c, S.fling.q, S.fling.x + S.off * 1.7, b + 48 - (S.fling.bob || 0), S.fling.mood, now); bartender(c, 0, X[0], now); bartender(c, 1, X[1], now); drawBar(c);
   const ph = S.phase, beer = ph === 'open' || ph === 'crack' || ph === 'fly', cx = 137, cy = b - 116;
   if (beer) bottle(c, cx, b - 6, 1, ph === 'open');
   if (ph === 'open') { line(c, [[cx - 3, b - 68], [cx + 24, b - 72]], 5, '#c8ced8'); circ(c, cx, b - 68, 6); c.lineWidth = 3; c.strokeStyle = '#c8ced8'; c.stroke(); }
@@ -360,7 +372,11 @@ function render(now) {
   if (ph === 'shake') { const y = b - 262; text(c, 'Shake it!', 120, y - 6, 27, '#ffc93c', '#14284f'); rr(c, 38, y + 14, 164, 20, 10, '#14284f'); rr(c, 41, y + 17, Math.max(14, 158 * S.fizz), 14, 7, S.fizz > .75 ? '#ff5d73' : '#ffc93c'); }
   if (ph === 'spray') { if (S.t < 1.3) { const w = Math.sin(now * 40) * 5; c.globalAlpha = .85; c.beginPath(); c.moveTo(270, b - 100); c.quadraticCurveTo(300, b - 112 + w, 326, b - 74 + w); c.lineTo(316, b - 40 - w); c.quadraticCurveTo(296, b - 84, 268, b - 92); fill(c, '#fff8dc'); c.globalAlpha = 1; } corkAt(c, 276 + S.t * 90, b - 100 - S.t * 620, S.t * 22, 1.3); }
   if (S.mood === 'hit') for (let i = 0; i < 4; i++) star(c, CX + 12 + Math.cos(now * 6 + i * 1.57) * 36, H - 222 + Math.sin(now * 6 + i * 1.57) * 9, 7, '#ffc93c', now * 4);
-  if (S.say) bubble(c, S.say, S.guy ? (ph === 'kiss' ? 326 : S.guy.x) : CX, H - 232 - (S.mood === 'ecstatic' ? 26 : 0), S.big);
+  if (S.fling && S.fling.psst) bubble(c, 'Psst psst...', 232, b - 212, false);
+  if (S.fling && S.fling.k && ph !== 'leave') { const k = S.fling.k, y = b - 246 + Math.sin(now * 2) * 3; circ(c, 297, b - 178, 4.5 * k, '#fff'); circ(c, 306, b - 191, 7 * k, '#fff'); c.save(); c.translate(318, y); c.scale(k, k);
+    [['#fff', 5], ['#ffdce6', 0]].forEach(([col, o]) => [[-36, 8, 26], [-20, -20, 28], [14, -24, 30], [40, 0, 27], [18, 22, 28], [-14, 24, 27], [0, 0, 34]].forEach(q => circ(c, q[0], q[1], q[2] + o, col)));
+    const im = imgs[0]; heart(c, 27, -3 + Math.sin(now * 7), 15 + Math.sin(now * 7) * 1.6, '#e5383b'); if (im.naturalWidth) c.drawImage(im, -46, -35, 72 * im.naturalWidth / im.naturalHeight, 72); c.restore(); }
+  if (S.say) bubble(c, S.say, S.fling && ph === 'react' ? 372 : S.guy ? (ph === 'kiss' ? 326 : S.guy.x) : S.cx, H - 232 - (S.mood === 'ecstatic' ? 26 : 0), S.big);
   if (ph === 'order') { const k = 1 - S.t / S.patience; rr(c, 292, H - 13, 90, 9, 4.5, '#5a2f16'); rr(c, 292, H - 13, Math.max(9, 90 * k), 9, 4.5, k < .3 ? '#ff3b3f' : '#7cff6b'); }
   S.parts.forEach(p => { c.globalAlpha = 1 - p.t / 1.1; p.k === 'd' ? circ(c, p.x, p.y, p.r, p.c) : p.k === 'h' ? heart(c, p.x, p.y, 8, p.c) : star(c, p.x, p.y, 7, p.c, p.t * 6); }); c.globalAlpha = 1;
   S.pops.forEach(p => { c.globalAlpha = clamp(2.6 - p.t * 2, 0, 1); text(c, p.s, p.s[0] === '+' ? 120 : p.x, p.y - p.t * 26, p.s[0] === '+' ? 44 : 27, '#ffc93c', '#14284f'); }); c.globalAlpha = 1;
